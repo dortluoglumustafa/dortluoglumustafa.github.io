@@ -11,9 +11,14 @@ document.addEventListener('DOMContentLoaded', async function() {
         let table = document.getElementById('table-lessons');
         let tbody = table.querySelector('tbody');
 
+        let num = 1;
         for (let i = 0; i < tbody.children.length; i++) {
-            tr = tbody.children[i];
-            tr.children[0].innerText = (i + 1);
+            const tr = tbody.children[i]; // I need const so that it becomes a local variable
+
+            if (tr.classList.contains("lesson-row")) {
+                tr.children[0].innerText = num;
+                num++;
+            }            
         }
     } catch {
         // #lessons doesn't exist.

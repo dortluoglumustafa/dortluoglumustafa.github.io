@@ -1,180 +1,204 @@
 <!DOCTYPE html>
 
 <html lang="en">
-    <head>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-        <script src="/assets/my.js"></script>
-        <link href="/styles.css" rel="stylesheet">
-        <title>Our Lessons</title>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-    </head>
-    <body>
-        <div id="root">
-            <header></header>
 
-            <main class="container">
-                <h1 class="text-center">Our Club Sessions</h1>
-                <p class="text-center">What topics do we cover in our sessions? Here you can access the summary of each lesson with additional resources attached!</p>
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="/assets/my.js"></script>
+    <link href="/styles.css" rel="stylesheet">
+    <title>Our Lessons</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
 
-                <div class="container">
-                    <table class="table table-dark table-striped table-bordered" id="table-lessons">
-                        <thead>
-                            <tr>
-                                <th>Lesson</th>
-                                <th>Date</th>
-                                <th>Topic</th>
-                                <th>Summary</th>
-                                <th>Resources</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>1</td>
-                                <td>23.09.2026</td>
-                                <td>Real Analysis</td>
-                                <td>
+<body>
+    <div id="root">
+        <header></header>
+
+        <main class="container">
+            <h1 class="text-center">Our Club Sessions</h1>
+            <p class="text-center">What topics do we cover in our sessions? Here you can access the summary of each
+                lesson with additional resources attached!</p>
+
+            <div class="container">
+                <table class="table table-dark table-striped table-bordered" id="table-lessons">
+                    <thead>
+                        <tr>
+                            <th>Lesson</th>
+                            <th>Date</th>
+                            <th>Topic</th>
+                            <th>Summary</th>
+                            <th>Resources</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="lesson-row">
+                            <td>1</td>
+                            <td>23.09.2026</td>
+                            <td>Real Analysis</td>
+                            <td>
+                                <ul>
+                                    <li>What is supremum and infimum</li>
+                                    <li>What is the axiom of completeness and how do we define the real numbers</li>
+                                    <li>Why do rational not obey the axiom of completeness</li>
+                                    <li>What is the definition of limits over sequences</li>
+                                    <li>Stating and proving Monotone Converge, Bolzano-Weierstrass Theorem</li>
+                                    <li>Briefly referred to set theory and the construction of sets</li>
+                                </ul>
+                            </td>
+                            <td>
+                                <a href="/assets/resources/kardinalite.pdf" target="_blank">Cardinality</a>
+                                <a href="/assets/resources/kardinalite2.pdf" target="_blank">Cardinality 2</a>
+                            </td>
+                        </tr>
+
+                        <tr class="lesson-row">
+                            <td>2</td>
+                            <td>30.09.2026</td>
+                            <td>Real Analysis</td>
+                            <td>
+                                <ul>
+                                    <li>Proving Nested Interval Property</li>
+                                    <li>What are injective and surjective functions</li>
+                                    <li>What is cardinality, and countable cardinality</li>
+                                    <li>Proving that rationals and any subsets of integers are countable</li>
+                                    <li>Reels and irrationals are uncountable</li>
+                                    <li>Algebraic numbers are countable, therefore transcandentals are infintely many
+                                    </li>
+                                </ul>
+                            </td>
+                            <td><a href="/assets/resources/kardinalite.pdf" target="_blank">Cardinality</a></td>
+                        </tr>
+
+                        <tr class="lesson-row">
+                            <td>3</td>
+                            <td>07.10.2026</td>
+                            <td>Real Analysis</td>
+                            <td>
+                                <ul>
+                                    <li>We reviewed prior weeks through a question worksheet</li>
+                                </ul>
+                            </td>
+                            <td>
+                                <a href="/assets/resources/RealAnalysisQuestions.pdf" target="_blank">Real Analysis
+                                    Questions</a>
+                            </td>
+                        </tr>
+
+                        <tr class="lesson-row">
+                            <td>4</td>
+                            <td>14.10.2026</td>
+                            <td>Real Analysis</td>
+                            <td>
+                                <ul>
+                                    <li>We further continued through the question worksheet</li>
+                                </ul>
+                            </td>
+                            <td>
+                                <a href="/assets/resources/RealAnalysisQuestions.pdf" target="_blank">Real Analysis
+                                    Questions</a>
+                            </td>
+                        </tr>
+
+                        <tr class="lesson-row">
+                            <td>5</td>
+                            <td>21.10.2026</td>
+                            <td>Real Analysis</td>
+                            <td>
+                                <ul>
+                                    <li>Algebraic and geometric definition of convergence of a sequence elaborated</li>
+                                    <li>Uniqueness of Limits, Algebraic Limit Theorem, and other properties are
+                                        presented</li>
+                                    <li>Several exercises of proving sequence limits from definition is solved</li>
+                                    <li>The Cauchy Criterion is defined</li>
+                                    <li>Cauchy sequences are proved to be equivalent to convergent sequences</li>
+                                    <li>Sequence limits is finished as a topic</li>
+                                </ul>
+                            </td>
+                            <td>
+                                <a href="/assets/resources/SequenceLimitsQuestions.pdf" target="_blank">Limit
+                                    Questions</a>
+                            </td>
+                        </tr>
+
+                        <!-- Break notice: one cell across all 5 columns, styled as a note, not a session -->
+                        <tr class="note-row">
+                            <td colspan="5">Break · 22.10 – 24.11.2026 · Exam week &amp; November holiday</td>
+                        </tr>
+
+                        <tr class="lesson-row">
+                            <td>6</td>
+                            <td>25.11.2026</td>
+                            <td>Riemann Hypothesis</td>
+                            <td>
+                                <ul>
+                                    <li>Discussed what activities could the club do to celebrate Levent Alpöge's proof.
+                                        <br>
+                                        Suggestions include:
                                         <ul>
-                                            <li>What is supremum and infimum</li>
-                                            <li>What is the axiom of completeness and how do we define the real numbers</li>
-                                            <li>Why do rational not obey the axiom of completeness</li>
-                                            <li>What is the definition of limits over sequences</li>
-                                            <li>Stating and proving Monotone Converge, Bolzano-Weierstrass Theorem</li>
-                                            <li>Briefly referred to set theory and the construction of sets</li>
+                                            <li>Session explaining the Riemann Hypothesis</li>
+                                            <li>Announcement in flag ceremony</li>
+                                            <li>Putting a poster of related information</li>
                                         </ul>
-                                </td>
-                                <td>
-                                    <a href="/assets/resources/kardinalite.pdf" target="_blank">Cardinality</a>
-                                    <a href="/assets/resources/kardinalite2.pdf" target="_blank">Cardinality 2</a>
-                                </td>
-                            </tr>
+                                    </li>
+                                    <li>
+                                        Walked through the big plan for Introduction to Complex Analysis, so that
+                                        what we are aiming to reach at is noticed
+                                    </li> <br>
+                                    Explained the followings:
+                                    <ul>
+                                        <li>Infinite summation convergence on complex numbers</li>
+                                        <li>How does a real to a complex power work</li>
+                                        <li>How the Riemann function is defined over all C by Analytic Continuation</li>
+                                        <li>
+                                            Due to each point being 4D, complex functions can't be graphed normally and
+                                            thus
+                                            are color painted
+                                        </li>
+                                        <li>
+                                            Whether it is polar, cartesian, or domain coloring all graphs are just
+                                            representations
+                                        </li>
+                                        <li>The statement of the Riemann Hypothesis</li>
+                                    </ul>
+                                </ul>
+                            </td>
+                            <td>
+                                <a href="https://en.wikipedia.org/wiki/Riemann_zeta_function" target="_blank">Riemann
+                                    Wikipedia</a>
+                                <a href="https://en.wikipedia.org/wiki/Domain_coloring" target="_blank">Domain
+                                    Coloring</a>
+                            </td>
+                        </tr>
 
-                            <tr>
-                                <td>2</td>
-                                <td>30.09.2026</td>
-                                <td>Real Analysis</td>
-                                <td>
-                                        <ul>
-                                            <li>Proving Nested Interval Property</li>
-                                            <li>What are injective and surjective functions</li>
-                                            <li>What is cardinality, and countable cardinality</li>
-                                            <li>Proving that rationals and any subsets of integers are countable</li>
-                                            <li>Reels and irrationals are uncountable</li>
-                                            <li>Algebraic numbers are countable, therefore transcandentals are infintely many</li>
-                                        </ul>
-                                </td>
-                                <td><a href="/assets/resources/kardinalite.pdf" target="_blank">Cardinality</a></td>
-                            </tr>
-
-                            <tr>
-                                <td>3</td>
-                                <td>07.10.2026</td>
-                                <td>Real Analysis</td>
-                                <td>
-                                        <ul>
-                                            <li>We reviewed prior weeks through a question worksheet</li>
-                                        </ul>
-                                </td>
-                                <td>
-                                    <a href="/assets/resources/RealAnalysisQuestions.pdf" target="_blank">Real Analysis Questions</a>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>4</td>
-                                <td>14.10.2026</td>
-                                <td>Real Analysis</td>
-                                <td>
-                                        <ul>
-                                            <li>We further continued through the question worksheet</li>
-                                        </ul>
-                                </td>
-                                <td>
-                                   <a href="/assets/resources/RealAnalysisQuestions.pdf" target="_blank">Real Analysis Questions</a>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>5</td>
-                                <td>21.10.2026</td>
-                                <td>Real Analysis</td>
-                                <td>
-                                        <ul>
-                                            <li>Algebraic and geometric definition of convergence of a sequence elaborated</li>
-                                            <li>Uniqueness of Limits, Algebraic Limit Theorem, and other properties are presented</li>
-                                            <li>Several exercises of proving sequence limits from definition is solved</li>
-                                            <li>The Cauchy Criterion is defined</li>
-                                            <li>Cauchy sequences are proved to be equivalent to convergent sequences</li>
-                                            <li>Sequence limits is finished as a topic</li>
-                                        </ul>
-                                </td>
-                                <td>
-                                    <a href="/assets/resources/SequenceLimitsQuestions.pdf" target="_blank">Limit Questions</a>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>6</td>
-                                <td>25.11.2026</td>
-                                <td>Riemann Hypothesis</td>
-                                <td>
-                                        <ul>
-                                            <li>Discussed what activities could the club do to celebrate Levent Alpöge's proof. 
-                                                <br>
-                                                Suggestions include:
-                                                <ul>
-                                                    <li>Session explaining the Riemann Hypothesis</li>
-                                                    <li>Announcement in flag ceremony</li>
-                                                    <li>Putting a poster of related information</li>
-                                                </ul>
-                                            </li>
-                                            <li>
-                                                Walked through the big plan for Introduction to Complex Analysis, so that 
-                                            what we are aiming to reach at is noticed
-                                            </li> <br>
-                                            Explained the followings: 
-                                            <ul>
-                                                <li>Infinite summation convergence on complex numbers</li>
-                                                <li>How does a real to a complex power work</li>
-                                                <li>How the Riemann function is defined over all C by Analytic Continuation</li>
-                                                <li>
-                                                    Due to each point being 4D, complex functions can't be graphed normally and thus 
-                                                    are color painted 
-                                                </li>
-                                                <li>
-                                                    Whether it is polar, cartesian, or domain coloring all graphs are just representations
-                                                </li>
-                                                <li>The statement of the Riemann Hypothesis</li>
-                                            </ul>
-                                        </ul>
-                                </td>
-                                <td>
-                                    <a href="https://en.wikipedia.org/wiki/Riemann_zeta_function" target="_blank">Riemann Wikipedia</a>
-                                    <a href="https://en.wikipedia.org/wiki/Domain_coloring" target="_blank">Domain Coloring</a>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>7</td>
-                                <td>30.11.2026</td>
-                                <td>Real Analysis</td>
-                                <td>
-                                        <ul>
-                                            <li>An online session, where we went over the sequence limit definition through interactive examples</li>
-                                            <li>The interactive HTML website is produced by Claude and is attached to the resources</li>
-                                        </ul>
-                                </td>
-                                <td>
-                                    <a href="/assets/resources/SequenceLimit-Interactive.html" target="_blank">ε-N Sequence Limits</a>
-                                </td>
-                            </tr>
+                        <tr class="lesson-row">
+                            <td>7</td>
+                            <td>30.11.2026</td>
+                            <td>Real Analysis</td>
+                            <td>
+                                <ul>
+                                    <li>An online session, where we went over the sequence limit definition through
+                                        interactive examples</li>
+                                    <li>The interactive HTML website is produced by Claude and is attached to the
+                                        resources</li>
+                                </ul>
+                            </td>
+                            <td>
+                                <a href="/assets/resources/SequenceLimit-Interactive.html" target="_blank">ε-N Sequence
+                                    Limits</a>
+                            </td>
+                        </tr>
 
 
-                        </tbody>
-                    </table>
-                </div>
-            </main>
-        </div>
-    </body>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+
 </html>
