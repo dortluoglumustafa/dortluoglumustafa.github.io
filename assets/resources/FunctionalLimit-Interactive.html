@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ε–δ Game: Three Cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise, friendly instrument for a calculus class
+   IDEA: a drafting table: three case cards pinned on a deep-ink board, one large graph-paper plot beneath
+   PICTURE: live graph with ε band (blue), δ band (amber), offending points red; plus a δ(ε) "response curve" showing where the skeptic wins
+   COLOUR and TYPE: deep ink #0e1a3a board, paper white plot, blue ε, amber δ, red/green verdicts; Figtree + JetBrains Mono for numbers
+   LAYOUT: board with title and three case cards; then graph + controls; then δ(ε) chart + three notes; stacks below 820px */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f7fb,#0b0f18);--paper:light-dark(#ffffff,#121826);--panel:light-dark(#ffffff,#151c2b);
+ --ink:light-dark(#141a26,#e7ebf3);--mute:light-dark(#5a6477,#98a2b6);--line:light-dark(#dde2ec,#263049);
+ --grid:light-dark(#edf0f6,#1b2335);--grid2:light-dark(#dfe4ee,#263049);--axis:light-dark(#7d879b,#5d6884);
+ --board:#0e1a3a;--board2:#16264f;--chalk:#eef2ff;--chalk2:#a9b6d8;
+ --eps:#2563eb;--epsf:light-dark(rgba(37,99,235,.12),rgba(96,140,255,.18));
+ --del:#d97706;--delf:light-dark(rgba(245,158,11,.16),rgba(245,158,11,.15));
+ --good:#16a34a;--bad:#dc2626;--badf:light-dark(rgba(220,38,38,.10),rgba(248,90,90,.14));--curve:light-dark(#18233f,#d3dbef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.board{background:radial-gradient(1200px 400px at 85% -10%,#24407e 0,transparent 60%),var(--board);color:var(--chalk);
+ background-image:radial-gradient(1200px 400px at 85% -10%,#24407e 0,transparent 60%),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+ background-size:auto,28px 28px,28px 28px}
+.in{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,52px) max(4vw,16px)}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance;max-width:20ch}
+.lede{color:var(--chalk2);max-width:66ch;margin:0 0 26px}
+.lede b{color:var(--chalk)}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.cases{grid-template-columns:minmax(0,1fr)}}
+.case{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:12px;border-radius:14px;
+ border:1.5px solid rgba(255,255,255,.14);background:var(--board2);color:var(--chalk);cursor:pointer;font:inherit;min-height:44px;transition:transform .2s,border-color .2s,background .2s}
+.case:hover{transform:translateY(-2px)}
+.case[aria-pressed=true]{border-color:#f5b041;background:#1d3266;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.case svg{width:96px;height:64px;border-radius:8px;background:#0b1530}
+.case b{display:block;font-size:17px}
+.case small{display:block;color:var(--chalk2);font-size:14px;line-height:1.35}
+.tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px}
+.tag.no{background:rgba(220,38,38,.22);color:#ffb3b3}.tag.yes{background:rgba(22,163,74,.22);color:#a6f0bf}.tag.mid{background:rgba(245,176,65,.22);color:#ffd99a}
+button:focus-visible,input:focus-visible{outline:3px solid #f5b041;outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:460px;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fig.small{min-height:280px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.formula{position:absolute;left:14px;top:12px;font-weight:700;background:var(--paper);padding:2px 8px;border-radius:8px;border:1px solid var(--line);font-size:15px}
+.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.row{margin-top:10px}
+.row label{display:flex;justify-content:space-between;font-weight:700}
+input[type=range]{width:100%;height:34px;accent-color:var(--ink)}
+.e{color:var(--eps)}.d{color:var(--del)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btns button:hover{border-color:var(--axis)}
+.v{margin-top:12px;padding:11px 14px;border-radius:10px;border-left:5px solid var(--axis);background:var(--bg)}
+.v.ok{border-color:var(--good)}.v.no{border-color:var(--bad)}
+.v b{display:block}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:30px}
+@media(max-width:820px){.lower{grid-template-columns:minmax(0,1fr)}}
+.notes{display:grid;gap:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.note h3{margin:0 0 3px;font-size:17px}.note p{margin:0;color:var(--mute)}
+.def{margin-top:26px;padding:14px 18px;border-radius:14px;background:var(--panel);border:1px dashed var(--axis);color:var(--mute)}
+.def b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.case{transition:none}}
+</style>
+</head>
+<body>
+<header class="board"><div class="in">
+ <h1>Three graphs, one challenge: ε–δ</h1>
+ <p class="lede">To claim <b>lim<sub>x→2</sub> f(x) = L</b> you must answer every ε‑band the skeptic draws with a δ‑band that keeps the graph inside, ignoring the single point x = 2. Pick a case and play.</p>
+ <div class="cases" role="group" aria-label="Choose a case">
+  <button class="case" data-k="jump" aria-pressed="false">
+   <svg viewBox="0 0 96 64" aria-hidden="true"><path d="M6 44H48" stroke="#eef2ff" stroke-width="3"/><path d="M48 18H90" stroke="#eef2ff" stroke-width="3"/><circle cx="48" cy="44" r="3.5" fill="#0b1530" stroke="#eef2ff" stroke-width="2"/><circle cx="48" cy="18" r="3.5" fill="#eef2ff"/></svg>
+   <span><b>Jump</b><small>Left and right head to different heights</small><span class="tag no">No limit</span></span>
+  </button>
+  <button class="case" data-k="exists" aria-pressed="false">
+   <svg viewBox="0 0 96 64" aria-hidden="true"><path d="M6 52 Q48 46 90 10" fill="none" stroke="#eef2ff" stroke-width="3"/><circle cx="48" cy="40" r="3.5" fill="#eef2ff"/></svg>
+   <span><b>Limit exists</b><small>A smooth curve, no surprises</small><span class="tag yes">Limit 2, continuous</span></span>
+  </button>
+  <button class="case" data-k="removable" aria-pressed="false">
+   <svg viewBox="0 0 96 64" aria-hidden="true"><path d="M6 52 Q48 46 90 10" fill="none" stroke="#eef2ff" stroke-width="3"/><circle cx="48" cy="40" r="3.5" fill="#0b1530" stroke="#eef2ff" stroke-width="2"/><circle cx="48" cy="14" r="3.5" fill="#f5b041"/></svg>
+   <span><b>Limit exists, discontinuous</b><small>One point moved off the curve</small><span class="tag mid">Limit 2, f(2) = 3.5</span></span>
+  </button>
+ </div>
+</div></header>
+
+<main class="in">
+ <div class="main">
+  <div class="fig"><canvas id="cv" aria-label="Graph of f with epsilon and delta bands"></canvas><span class="formula" id="formula"></span></div>
+  <div class="ctrl">
+   <div class="row"><label for="L"><span>Claimed limit L</span><span class="num" id="Lo"></span></label><input type="range" id="L" min="0" max="5" step="0.01"></div>
+   <div class="row"><label for="eps" class="e"><span>ε, the skeptic’s band</span><span class="num" id="eo"></span></label><input type="range" id="eps" min="0.02" max="2" step="0.01"></div>
+   <div class="row"><label for="del" class="d"><span>δ, your answer</span><span class="num" id="do"></span></label><input type="range" id="del" min="0.01" max="1.8" step="0.01"></div>
+   <div class="btns"><button id="best">Find best δ</button><button id="skep">Skeptic’s move</button><button id="half">Halve ε</button><button id="reset">Reset</button></div>
+   <div class="v" id="v1"></div>
+   <div class="v" id="v2"></div>
+  </div>
+ </div>
+
+ <div class="lower">
+  <div>
+   <h2>The response curve δ(ε)</h2>
+   <p class="sub">For the current L, the largest δ that answers each ε. Where it drops to zero (red), the skeptic wins. A limit exists exactly when the curve stays above zero all the way down to ε → 0.</p>
+   <div class="fig small"><canvas id="rc" aria-label="Largest delta as a function of epsilon"></canvas></div>
+  </div>
+  <div>
+   <h2 id="nh"></h2>
+   <div class="notes" id="notes"></div>
+  </div>
+ </div>
+
+ <p class="def"><b>Definition.</b> lim<sub>x→a</sub> f(x) = L means: for every ε &gt; 0 there is δ &gt; 0 such that 0 &lt; |x − a| &lt; δ ⇒ |f(x) − L| &lt; ε. The “0 &lt;” is why the value f(a) never matters.</p>
+</main>
+
+<script>
+{
+const A=2,X=[0,4];
+const par=x=>x*x/4+1;
+const CASES={
+ jump:{f:x=>x<A?1:3,brk:true,dots:[[A,1,1],[A,3,0]],y:[-0.3,4.3],formula:'f(x) = 1 for x < 2,  3 for x ≥ 2',
+  h:'Why the jump fails',notes:[
+   ['Every δ sees both sides','However thin the amber band, it holds points just left of 2 (f = 1) and just right (f = 3).'],
+   ['The fatal ε','Both 1 and 3 must be within ε of L, which needs ε > 1. So any ε ≤ 1, half the jump, beats every L.'],
+   ['Look at the curve below','δ(ε) is zero on the whole stretch ε ≤ 1: a dead zone the prover can never escape.']]},
+ exists:{f:par,brk:false,dots:[],y:[-0.3,5.3],formula:'f(x) = x²/4 + 1',
+  h:'Why the limit exists',notes:[
+   ['Shrink ε, δ follows','Press “Halve ε” repeatedly: a positive δ always exists. |f(x) − 2| ≤ 5/4·|x − 2| near 2, so δ = min(1, 4ε/5) works.'],
+   ['δ is lopsided','The curve is steeper right of 2, so it leaves the band sooner there; the best δ is the smaller distance.'],
+   ['Wrong L loses','Move L off 2 and press “Skeptic’s move”: any ε ≤ |L − 2| wins for the skeptic.']]},
+ removable:{f:par,brk:true,dots:[[A,2,1],[A,3.5,0]],y:[-0.3,5.3],formula:'f(x) = x²/4 + 1 for x ≠ 2,  f(2) = 3.5',
+  h:'Why the limit still exists',notes:[
+   ['The point at 2 is never tested','The definition only uses 0 < |x − 2| < δ, so the dot at (2, 3.5) can sit outside every band.'],
+   ['Same δ as the smooth curve','Compare with “Limit exists”: the response curve is identical. One value of f changes nothing nearby.'],
+   ['Still discontinuous','Continuity needs lim f(x) = f(2). The limit is 2 but f(2) = 3.5. Claim L = 3.5 and the skeptic wins.']]}
+};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),rc=$('rc'),Ls=$('L'),Es=$('eps'),Ds=$('del');
+let key='jump',cur=CASES.jump,curve=null;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const val=x=>cur.f(x);
+function check(L,e,d,N=700){
+ let worst=null,wd=-1;
+ for(let i=1;i<=N;i++){const t=i===1?1e-7:i/N*(1-1e-9);
+  for(const s of[-1,1]){const x=A+s*d*t,y=val(x),dist=Math.abs(y-L);if(dist>=e&&dist>wd){wd=dist;worst=[x,y]}}}
+ return{ok:!worst,worst};
+}
+function best(L,e,N){
+ if(!check(L,e,1e-5,N).ok)return 0;
+ let lo=1e-5,hi=2;if(check(L,e,hi,N).ok)return hi;
+ for(let k=0;k<24;k++){const m=(lo+hi)/2;check(L,e,m,N).ok?lo=m:hi=m}
+ return lo;
+}
+function setup(c){
+ const dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+ c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);return[g,W,H];
+}
+function dash(g,x1,y1,x2,y2,col,w,d){g.strokeStyle=col;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+function draw(){
+ const L=+Ls.value,e=+Es.value,d=+Ds.value;
+ $('Lo').textContent=L.toFixed(2);$('eo').textContent=e.toFixed(2);$('do').textContent=d.toFixed(2);
+ const[c,W,H]=setup(cv),pl=40,pr=18,pt=50,pb=34,[y0,y1]=cur.y;
+ const px=x=>pl+(x-X[0])/(X[1]-X[0])*(W-pl-pr),py=y=>H-pb-(y-y0)/(y1-y0)*(H-pt-pb);
+ // graph paper
+ for(let x=0;x<=4.001;x+=0.1){dash(c,px(x),py(y0),px(x),py(y1),css(Math.abs(x*2-Math.round(x*2))<1e-6?'--grid2':'--grid'),1)}
+ for(let y=0;y<=y1;y+=0.1){dash(c,px(X[0]),py(y),px(X[1]),py(y),css(Math.abs(y*2-Math.round(y*2))<1e-6?'--grid2':'--grid'),1)}
+ c.fillStyle=css('--delf');c.fillRect(px(A-d),py(y1),px(A+d)-px(A-d),py(y0)-py(y1));
+ c.fillStyle=css('--epsf');c.fillRect(px(X[0]),py(L+e),px(X[1])-px(X[0]),py(L-e)-py(L+e));
+ const ax=css('--axis');dash(c,px(X[0]),py(0),px(X[1]),py(0),ax,1.5);dash(c,px(0),py(y0),px(0),py(y1),ax,1.5);
+ c.fillStyle=css('--mute');c.font='12px "JetBrains Mono",monospace';c.textAlign='center';
+ for(let x=1;x<=4;x++)c.fillText(x,px(x),py(0)+16);
+ c.textAlign='right';for(let y=1;y<=Math.floor(y1);y++)c.fillText(y,px(0)-7,py(y)+4);
+ [L-e,L+e].forEach(y=>dash(c,px(X[0]),py(y),px(X[1]),py(y),css('--eps'),1.5,[6,5]));
+ dash(c,px(X[0]),py(L),px(X[1]),py(L),css('--eps'),1);
+ [A-d,A+d].forEach(x=>dash(c,px(x),py(y0),px(x),py(y1),css('--del'),1.5,[6,5]));
+ c.font='700 13px Figtree,sans-serif';c.fillStyle=css('--eps');c.textAlign='right';c.fillText('L = '+L.toFixed(2)+'  ±ε',px(X[1])-4,py(L+e)-6);
+ c.fillStyle=css('--del');c.textAlign='center';c.fillText('2 ± δ',px(A),py(y1)-10);
+ const ink=css('--curve'),good=css('--good'),bad=css('--bad');
+ const seg=(a,b)=>{const m=(a+b)/2,inD=Math.abs(m-A)<d,ok=Math.abs(val(m)-L)<e;
+  c.strokeStyle=inD?(ok?good:bad):ink;c.lineWidth=inD?5:2.6;c.lineCap='round';
+  c.beginPath();c.moveTo(px(a),py(val(a)));c.lineTo(px(b),py(val(b)));c.stroke()};
+ const N=800;let prev=null;
+ for(let i=0;i<=N;i++){const x=X[0]+(X[1]-X[0])*i/N;
+  if(prev!==null&&cur.brk&&(prev<A)!==(x<A)){seg(prev,A-1e-9);seg(A+1e-9,x)}else if(prev!==null)seg(prev,x);prev=x}
+ for(const[x,y,open]of cur.dots){c.beginPath();c.arc(px(x),py(y),6,0,7);c.fillStyle=open?css('--paper'):(key==='removable'?css('--del'):ink);c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke()}
+ if(key==='removable'){c.fillStyle=css('--mute');c.textAlign='left';c.font='600 12px Figtree,sans-serif';const t='f(2) = 3.5, never tested',tw=c.measureText(t).width;c.fillStyle=css('--paper');c.fillRect(px(A)+10,py(3.5)-9,tw+8,18);c.fillStyle=css('--mute');c.fillText(t,px(A)+14,py(3.5)+4)}
+ const r=check(L,e,d);
+ if(r.worst){const[x,y]=r.worst;c.beginPath();c.arc(px(x),py(y),10,0,7);c.strokeStyle=bad;c.lineWidth=2.5;c.stroke()}
+ verdict(L,e,d,r);drawCurve();
+}
+function verdict(L,e,d,r){
+ const v1=$('v1'),v2=$('v2');
+ if(r.ok){v1.className='v ok';v1.innerHTML='<b>Your δ works.</b>Every x with 0 &lt; |x − 2| &lt; <span class="num">'+d.toFixed(2)+'</span> lands within <span class="num">'+e.toFixed(2)+'</span> of L.'}
+ else{const[x,y]=r.worst;v1.className='v no';v1.innerHTML='<b>Your δ fails.</b>Near x = '+(x<A?'2⁻':'2⁺')+', f ≈ <span class="num">'+y.toFixed(2)+'</span>, which is <span class="num">'+Math.abs(y-L).toFixed(2)+'</span> from L (needs &lt; ε).'}
+ const b=best(L,e);
+ if(b>0){v2.className='v ok';v2.innerHTML='<b>This ε can be answered.</b>Largest δ ≈ <span class="num">'+(b>=2?'2+':b.toFixed(3))+'</span>.'}
+ else{v2.className='v no';v2.innerHTML='<b>No δ answers this ε.</b>'+(key==='jump'?'f takes the values 1 and 3 arbitrarily close to 2; they can’t both be within '+e.toFixed(2)+' of L.':'Points arbitrarily close to 2 stay outside the band, so L = '+L.toFixed(2)+' is not the limit.')}
+}
+function computeCurve(){
+ const L=+Ls.value,pts=[];
+ for(let i=1;i<=100;i++){const e=i/50;pts.push([e,Math.min(best(L,e,300),2)])}
+ curve={L,key,pts};
+}
+function drawCurve(){
+ if(!curve||curve.L!==+Ls.value||curve.key!==key)computeCurve();
+ const[c,W,H]=setup(rc),pl=44,pr=16,pt=16,pb=36,ym=Math.max(0.5,Math.min(2,Math.max(...curve.pts.map(p=>p[1]))*1.15));
+ const px=e=>pl+e/2*(W-pl-pr),py=d=>H-pb-d/ym*(H-pt-pb);
+ for(let i=0;i<=4;i++){const yy=ym*i/4;dash(c,px(0),py(yy),px(2),py(yy),css('--grid2'),1);c.fillStyle=css('--mute');c.font='12px "JetBrains Mono",monospace';c.textAlign='right';c.fillText(yy.toFixed(2),pl-6,py(yy)+4)}
+ c.textAlign='center';for(let e=0;e<=2;e+=0.5)c.fillText(e.toFixed(1),px(e),H-pb+16);
+ c.font='600 12px Figtree,sans-serif';c.fillStyle=css('--eps');c.textAlign='right';c.fillText('ε →',W-pr-2,H-pb-6);
+ c.fillStyle=css('--del');c.textAlign='left';c.fillText('best δ',pl+6,pt+10);
+ // dead zones
+ c.fillStyle=css('--badf');
+ for(const[e,d]of curve.pts)if(d===0)c.fillRect(px(e-0.01),pt,px(0.02)-px(0),H-pt-pb);
+ c.strokeStyle=css('--del');c.lineWidth=2.6;c.beginPath();
+ curve.pts.forEach(([e,d],i)=>i?c.lineTo(px(e),py(d)):c.moveTo(px(e),py(d)));c.stroke();
+ const e=+Es.value,d=Math.min(best(+Ls.value,e,300),2);
+ dash(c,px(e),pt,px(e),H-pb,css('--eps'),1.5,[5,4]);
+ c.beginPath();c.arc(px(e),py(d),6,0,7);c.fillStyle=d>0?css('--good'):css('--bad');c.fill();
+ const Dv=+Ds.value;c.beginPath();c.arc(px(e),py(Math.min(Dv,ym)),4.5,0,7);c.strokeStyle=css('--ink');c.lineWidth=2;c.stroke();
+ const dead=curve.pts.filter(p=>p[1]===0);
+ c.fillStyle=css('--bad');c.font='700 12px Figtree,sans-serif';c.textAlign='left';
+ if(dead.length)c.fillText('skeptic wins for ε ≤ '+dead[dead.length-1][0].toFixed(2),px(0)+8,H-pb-8);
+}
+function select(k){
+ key=k;cur=CASES[k];
+ document.querySelectorAll('.case').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ $('formula').textContent=cur.formula;$('nh').textContent=cur.h;
+ const notes=$('notes');notes.textContent='';
+ for(const[h,p]of cur.notes){const n=document.createElement('div');n.className='note';const a=document.createElement('h3');a.textContent=h;const b=document.createElement('p');b.textContent=p;n.append(a,b);notes.append(n)}
+ Ls.value=2;Es.value=0.5;Ds.value=0.4;curve=null;draw();
+}
+document.querySelectorAll('.case').forEach(b=>b.onclick=()=>{if(location.hash!=='#'+b.dataset.k)location.hash=b.dataset.k;else select(b.dataset.k)});
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(CASES[k])select(k)});
+$('best').onclick=()=>{const b=best(+Ls.value,+Es.value);if(b>0)Ds.value=Math.max(0.01,Math.floor(b*100)/100);draw()};
+$('skep').onclick=()=>{
+ const L=+Ls.value;
+ for(let i=200;i>=2;i--){const e=i/100;if(best(L,e)===0){Es.value=e.toFixed(2);draw();return}}
+ draw();$('v2').className='v ok';$('v2').innerHTML='<b>The skeptic can’t win.</b>Every ε down to 0.02 has a δ: that is what “the limit is '+L.toFixed(2)+'” means.';
+};
+$('half').onclick=()=>{Es.value=Math.max(0.02,+Es.value/2).toFixed(2);const b=best(+Ls.value,+Es.value);if(b>0)Ds.value=Math.max(0.01,Math.floor(b*100)/100);draw()};
+$('reset').onclick=()=>select(key);
+[Ls,Es,Ds].forEach(s=>s.oninput=draw);
+const ro=new ResizeObserver(()=>draw());ro.observe(cv);ro.observe(rc);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const k0=location.hash.slice(1);select(CASES[k0]?k0:'jump');
+}
+</script>
+</body>
+</html>

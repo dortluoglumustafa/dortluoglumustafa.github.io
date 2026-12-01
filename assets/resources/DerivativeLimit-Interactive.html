@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivatives as ε–δ Limits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm classroom instrument, precise and friendly
+   IDEA: two linked blackboards: the curve with its secant, and the slope function q(h) under ε–δ scrutiny
+   PICTURE: left the secant swinging toward the tangent; right q(h) with ε band (blue) and δ band (amber)
+   COLOUR and TYPE: white / deep slate; blue ε, amber δ, red/green verdicts, violet secant; Figtree
+   LAYOUT: two graphs side by side, controls and verdicts below, all stacked on phones */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#11141b);--panel:light-dark(#f3f5f9,#1a1f2a);--ink:light-dark(#151922,#e8ebf2);--mute:light-dark(#5b6475,#9aa3b5);
+ --grid:light-dark(#e6e9ef,#252b38);--axis:light-dark(#8a93a5,#59627a);
+ --eps:#2563eb;--epsf:light-dark(rgba(37,99,235,.13),rgba(96,140,255,.2));
+ --del:#d97706;--delf:light-dark(rgba(245,158,11,.17),rgba(245,158,11,.16));
+ --good:#16a34a;--bad:#dc2626;--curve:light-dark(#1f2a44,#c9d3ea);--sec:#7c3aed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px;max-width:72ch}
+.lead b{color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.figs{grid-template-columns:minmax(0,1fr)}}
+.cap{font-weight:600;margin:0 0 6px}
+.fig{position:relative;min-height:360px;background:var(--panel);border-radius:14px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 22px;background:var(--panel);border-radius:14px;padding:14px 18px}
+label{display:block;font-weight:600;margin-top:8px}
+label span{float:right;font-variant-numeric:tabular-nums;font-weight:800}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
+.e{color:var(--eps)}.d{color:var(--del)}.s{color:var(--sec)}
+select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--axis);background:var(--bg);color:var(--ink);margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding-top:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--axis);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--eps);outline-offset:2px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.v{padding:12px 14px;border-radius:10px;border-left:5px solid var(--axis);background:var(--panel)}
+.v.ok{border-color:var(--good)}.v.no{border-color:var(--bad)}.v.sec{border-color:var(--sec)}
+.v b{display:block}
+.note{margin-top:14px;background:var(--panel);border-radius:14px;padding:14px 16px}
+.note h3{margin:0 0 4px;font-size:17px}.note p{margin:0;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>The derivative is an ε–δ limit too</h1>
+<p class="lead">f′(a) = m means <b>lim<sub>h→0</sub> q(h) = m</b>, where <b>q(h) = (f(a+h) − f(a)) / h</b> is the slope of the <span class="s">secant</span>. So the same game applies, played on q: for every <span class="e">ε</span> there must be a <span class="d">δ</span> with 0 &lt; |h| &lt; δ ⇒ |q(h) − m| &lt; ε.</p>
+<div class="figs">
+ <div><p class="cap">The curve f and the secant through a and a+h</p><div class="fig"><canvas id="cf" aria-label="Graph of f with secant line"></canvas></div></div>
+ <div><p class="cap">The secant slope q(h) and the ε–δ bands</p><div class="fig"><canvas id="cq" aria-label="Graph of the difference quotient with epsilon and delta bands"></canvas></div></div>
+</div>
+<div class="ctrl">
+ <div><label for="fn">Function</label>
+  <select id="fn">
+   <option value="sq">f(x) = x², at a = 1</option>
+   <option value="sin">f(x) = sin x, at a = 0</option>
+   <option value="abs">f(x) = |x|, at a = 0 (corner)</option>
+   <option value="cbrt">f(x) = ∛x, at a = 0 (vertical tangent)</option>
+  </select>
+  <label for="h" class="s">h (secant point) <span id="ho"></span></label>
+  <input type="range" id="h" step="0.01">
+ </div>
+ <div>
+  <label for="m">Claimed slope m <span id="mo"></span></label>
+  <input type="range" id="m" step="0.01">
+  <label for="eps" class="e">ε (skeptic) <span id="eo"></span></label>
+  <input type="range" id="eps" min="0.02" max="2" step="0.01" value="0.5">
+ </div>
+ <div>
+  <label for="del" class="d">δ (you) <span id="do"></span></label>
+  <input type="range" id="del" min="0.01" max="2" step="0.01" value="0.4">
+  <div class="btns"><button id="best">Find best δ</button><button id="skep">Skeptic's move</button><button id="play">Slide h → 0</button></div>
+ </div>
+</div>
+<div class="vs"><div class="v sec" id="v0"></div><div class="v" id="v1"></div><div class="v" id="v2"></div></div>
+<div class="note"><h3 id="nt"></h3><p id="np"></p></div>
+</div>
+<script>
+{
+const cb=x=>Math.sign(x)*Math.abs(x)**(1/3);
+const F={
+ sq:{f:x=>x*x,a:1,fv:[-1.2,3,-1,9],qv:[-2,2,-0.5,4.5],m:[0,4,2],hole:[[2,1]],
+  t:'Differentiable: q(h) = 2 + h',p:'The difference quotient is a straight line with a hole at h = 0. Fill the hole with m = 2 and q is continuous there, so every ε gets a δ (δ = ε works). Hence f′(1) = 2.'},
+ sin:{f:Math.sin,a:0,fv:[-3.5,3.5,-1.5,1.5],qv:[-3.5,3.5,-0.4,1.4],m:[-0.5,1.5,1],hole:[[1,1]],
+  t:'Differentiable: q(h) = sin h / h',p:'q has a removable hole at h = 0 with value 1. Shrinking ε always leaves room for some δ, so the secants settle on slope 1 and sin′(0) = 1.'},
+ abs:{f:Math.abs,a:0,fv:[-2,2,-0.6,2],qv:[-2,2,-1.6,1.6],m:[-1.5,1.5,0],hole:[[-1,1],[1,1]],
+  t:'A corner makes q jump',p:'For h < 0 the secant slope is −1, for h > 0 it is +1. So q(h) has a jump discontinuity at 0, exactly the situation that fails the ε–δ test: with ε ≤ 1 no δ works for any m. |x| has no derivative at 0.'},
+ cbrt:{f:cb,a:0,fv:[-2,2,-1.6,1.6],qv:[-2,2,-0.5,8],m:[0,7.5,2],hole:[],
+  t:'A vertical tangent makes q blow up',p:'q(h) = h^(−2/3) grows without bound as h → 0. Whatever m you claim, points close to 0 shoot above the ε band, so no δ works and ∛x has no (finite) derivative at 0.'}
+};
+const $=id=>document.getElementById(id);
+const cf=$('cf'),cq=$('cq'),fn=$('fn'),Hs=$('h'),Ms=$('m'),Es=$('eps'),Ds=$('del');
+let cur;
+const q=h=>(cur.f(cur.a+h)-cur.f(cur.a))/h;
+function check(m,e,d){
+ let worst=null,wd=-1;const N=900;
+ for(let i=1;i<=N;i++){const t=i===1?1e-6:i/N*(1-1e-9);
+  for(const s of[-1,1]){const h=s*d*t,y=q(h),dist=Math.abs(y-m);if(dist>=e&&dist>wd){wd=dist;worst=[h,y]}}}
+ return{ok:!worst,worst};
+}
+function best(m,e){
+ if(!check(m,e,1e-4).ok)return 0;
+ let lo=1e-4,hi=2;if(check(m,e,hi).ok)return hi;
+ for(let k=0;k<30;k++){const c=(lo+hi)/2;check(m,e,c).ok?lo=c:hi=c}
+ return lo;
+}
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const step=r=>r>12?2:r>5?1:0.5;
+function frame(cv,v){
+ const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const[x0,x1,y0,y1]=v,p=30;
+ const X=x=>p+(x-x0)/(x1-x0)*(W-2*p),Y=y=>H-p-(y-y0)/(y1-y0)*(H-2*p);
+ c.clearRect(0,0,W,H);
+ c.strokeStyle=css('--grid');c.lineWidth=1;
+ const sx=step(x1-x0),sy=step(y1-y0);
+ for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx){c.beginPath();c.moveTo(X(x),Y(y0));c.lineTo(X(x),Y(y1));c.stroke()}
+ for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy){c.beginPath();c.moveTo(X(x0),Y(y));c.lineTo(X(x1),Y(y));c.stroke()}
+ c.strokeStyle=css('--axis');c.lineWidth=1.5;c.beginPath();c.moveTo(X(x0),Y(0));c.lineTo(X(x1),Y(0));c.moveTo(X(0),Y(y0));c.lineTo(X(0),Y(y1));c.stroke();
+ c.fillStyle=css('--mute');c.font='12px Figtree,sans-serif';
+ const tx=sx<1?1:sx,ty=sy<1?1:sy;
+ c.textAlign='center';for(let x=Math.ceil(x0/tx)*tx;x<=x1;x+=tx)if(x)c.fillText(x,X(x),Y(0)+15);
+ c.textAlign='right';for(let y=Math.ceil(y0/ty)*ty;y<=y1;y+=ty)if(y)c.fillText(y,X(0)-5,Y(y)+4);
+ c.save();c.beginPath();c.rect(p,p,W-2*p,H-2*p);c.clip();
+ return{c,X,Y,W,H};
+}
+function line(c,a,b,col,w,dash){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([])}
+function dot(c,x,y,open,col){c.beginPath();c.arc(x,y,5.5,0,7);c.fillStyle=open?css('--bg'):col;c.fill();c.lineWidth=2.5;c.strokeStyle=col;c.stroke()}
+function draw(){
+ let h=+Hs.value;if(Math.abs(h)<0.01)h=h<0?-0.01:0.01;
+ const m=+Ms.value,e=+Es.value,d=+Ds.value,a=cur.a,fa=cur.f(a);
+ $('ho').textContent=h.toFixed(2);$('mo').textContent=m.toFixed(2);$('eo').textContent=e.toFixed(2);$('do').textContent=d.toFixed(2);
+ const ink=css('--curve'),sec=css('--sec'),good=css('--good'),bad=css('--bad');
+ // left: f
+ let g=frame(cf,cur.fv),c=g.c;const[fx0,fx1]=cur.fv;
+ c.strokeStyle=ink;c.lineWidth=2.5;c.beginPath();
+ for(let i=0;i<=600;i++){const x=fx0+(fx1-fx0)*i/600;i?c.lineTo(g.X(x),g.Y(cur.f(x))):c.moveTo(g.X(x),g.Y(cur.f(x)))}c.stroke();
+ const sl=q(h),ext=x=>[g.X(x),g.Y(fa+sl*(x-a))];
+ line(c,ext(fx0),ext(fx1),sec,2.5);
+ const tl=x=>[g.X(x),g.Y(fa+m*(x-a))];
+ line(c,tl(fx0),tl(fx1),css('--eps'),1.5,[6,5]);
+ dot(c,g.X(a),g.Y(fa),0,ink);dot(c,g.X(a+h),g.Y(cur.f(a+h)),0,sec);
+ c.restore();
+ c.font='600 13px Figtree,sans-serif';c.textAlign='left';c.fillStyle=css('--eps');c.fillText('dashed: slope m = '+m.toFixed(2),36,22);
+ // right: q
+ g=frame(cq,cur.qv);c=g.c;const[qx0,qx1,qy0,qy1]=cur.qv;
+ c.fillStyle=css('--delf');c.fillRect(g.X(-d),0,g.X(d)-g.X(-d),g.H);
+ c.fillStyle=css('--epsf');c.fillRect(0,g.Y(m+e),g.W,g.Y(m-e)-g.Y(m+e));
+ [m-e,m+e].forEach(y=>line(c,[0,g.Y(y)],[g.W,g.Y(y)],css('--eps'),1.5,[6,5]));
+ line(c,[0,g.Y(m)],[g.W,g.Y(m)],css('--eps'),1);
+ [-d,d].forEach(x=>line(c,[g.X(x),0],[g.X(x),g.H],css('--del'),1.5,[6,5]));
+ const N=700;c.lineCap='round';
+ for(const s of[-1,1]){
+  const lim=s<0?qx0:qx1;
+  for(let i=0;i<N;i++){
+   const h1=s*(1e-3+(Math.abs(lim)-1e-3)*i/N),h2=s*(1e-3+(Math.abs(lim)-1e-3)*(i+1)/N),hm=(h1+h2)/2;
+   const inD=Math.abs(hm)<d,ok=Math.abs(q(hm)-m)<e;
+   c.strokeStyle=inD?(ok?good:bad):ink;c.lineWidth=inD?4.5:2.5;
+   c.beginPath();c.moveTo(g.X(h1),g.Y(Math.min(q(h1),qy1+5)));c.lineTo(g.X(h2),g.Y(Math.min(q(h2),qy1+5)));c.stroke();
+  }
+ }
+ for(const[y]of cur.hole.map(v=>[v[0]]))dot(c,g.X(0),g.Y(y),1,ink);
+ const r=check(m,e,d);
+ if(r.worst&&r.worst[1]<qy1){c.beginPath();c.arc(g.X(r.worst[0]),g.Y(r.worst[1]),9,0,7);c.strokeStyle=bad;c.lineWidth=2.5;c.stroke()}
+ dot(c,g.X(h),g.Y(Math.min(sl,qy1+5)),0,sec);
+ c.restore();
+ c.font='600 13px Figtree,sans-serif';c.textAlign='left';c.fillStyle=css('--eps');c.fillText('m = '+m.toFixed(2),36,22);
+ verdict(m,e,d,r,h,sl);
+}
+function verdict(m,e,d,r,h,sl){
+ $('v0').innerHTML='<b>Secant slope q('+h.toFixed(2)+') = '+sl.toFixed(3)+'</b>The purple point on the right graph is this slope.';
+ const v1=$('v1'),v2=$('v2');
+ if(r.ok){v1.className='v ok';v1.innerHTML='<b>This δ works.</b>Every h with 0 &lt; |h| &lt; '+d.toFixed(2)+' gives a secant slope within '+e.toFixed(2)+' of m.'}
+ else{const[h0,y]=r.worst;v1.className='v no';v1.innerHTML='<b>This δ fails.</b>At h ≈ '+(Math.abs(h0)<0.001?h0.toExponential(0):h0.toFixed(3))+' the secant slope is '+(y>1e3?'huge':y.toFixed(2))+', not within ε = '+e.toFixed(2)+' of m.'}
+ const b=best(m,e);
+ if(b>0){v2.className='v ok';v2.innerHTML='<b>Some δ exists for this ε.</b>Largest δ ≈ '+(b>=2?'2 or more':b.toFixed(3))+'.'}
+ else{v2.className='v no';v2.innerHTML='<b>No δ works for this ε.</b>So m = '+m.toFixed(2)+' is not the slope at a.'}
+}
+function load(){
+ cur=F[fn.value];
+ Hs.min=cur.qv[0];Hs.max=cur.qv[1];Hs.value=(cur.qv[1]*0.6).toFixed(2);
+ Ms.min=cur.m[0];Ms.max=cur.m[1];Ms.value=cur.m[2];
+ $('nt').textContent=cur.t;$('np').textContent=cur.p;draw();
+}
+let anim=null;
+$('play').onclick=()=>{
+ if(anim){cancelAnimationFrame(anim);anim=null;return}
+ const start=+Hs.value||1,t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const tick=t=>{const k=Math.min(1,(t-t0)/2500),h=start*(1-k)**2;Hs.value=Math.abs(h)<0.01?(start<0?-0.01:0.01):h.toFixed(2);draw();if(k<1&&!reduce)anim=requestAnimationFrame(tick);else anim=null};
+ anim=requestAnimationFrame(tick);
+};
+$('best').onclick=()=>{const b=best(+Ms.value,+Es.value);if(b>0)Ds.value=Math.max(0.01,Math.floor(b*100)/100);draw()};
+$('skep').onclick=()=>{
+ const m=+Ms.value;
+ for(let e=2;e>=0.02;e-=0.01){if(best(m,e)===0){Es.value=e.toFixed(2);draw();return}}
+ draw();$('v2').className='v ok';$('v2').innerHTML='<b>The skeptic can’t win.</b>Every ε down to 0.02 has a δ, so m = '+m.toFixed(2)+' is the slope.';
+};
+fn.onchange=load;
+[Hs,Ms,Es,Ds].forEach(s=>s.oninput=draw);
+const ro=new ResizeObserver(draw);
+load();ro.observe(cf);ro.observe(cq);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
